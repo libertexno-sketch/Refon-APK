@@ -1,0 +1,40 @@
+name: Refon APK
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Loyihani topish
+        run: |
+          if ls *.zip >/dev/null 2>&1; then unzip -oq "$(ls *.zip | head -1)"; fi
+          F=$(find . -name settings.gradle -not -path './.git/*' | head -1)
+          if [ -z "$F" ]; then echo "settings.gradle topilmadi"; ls -R | head -50; exit 1; fi
+          echo "D=$(dirname "$F")" >> $GITHUB_ENV
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.7'
+
+      - name: APK yig'ish
+        run: |
+          cd "$D"
+          gradle assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/Refon.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Refon-APK
+          path: Refon.apk
